@@ -220,11 +220,20 @@ export default function ProductQuickEdit({ open, onClose, loading, onSubmit, cur
     useEffect(() => {
         if (currentProduct) {
             setFormData({
-                ...defaultForm,
-                ...currentProduct,
-                ...(currentProduct.seo || {}),
-                schema_markup: formatSchemaMarkup(currentProduct.seo?.schema_markup),
-            });
+    ...defaultForm,
+    ...currentProduct,
+    ...(currentProduct.seo || {}),
+
+    category_id:
+        currentProduct.category_id ??
+        currentProduct.stone_categories?.id ??
+        currentProduct.category?.id ??
+        '',
+
+    schema_markup: formatSchemaMarkup(
+        currentProduct.seo?.schema_markup
+    ),
+});
         } else {
             setFormData(defaultForm);
         }

@@ -192,17 +192,7 @@ const isUltraquartz =
 
                         disabled={!canEditIdentity()}
 
-                        value={
-
-                            categories.find(
-
-                                (item) =>
-
-                                    item.id === formData.category_id
-
-                            ) || null
-
-                        }
+                        value={selectedCategory || null}
 
                         getOptionLabel={(option) =>
 
@@ -212,7 +202,7 @@ const isUltraquartz =
 
                         isOptionEqualToValue={(option, value) =>
 
-                            option.id === value.id
+                            String(option.id) === String(value.id)
 
                         }
 
@@ -222,7 +212,7 @@ const isUltraquartz =
 
                                 "category_id",
 
-                                value?.id || ""
+                                value?.id ?? ""
 
                             )
 

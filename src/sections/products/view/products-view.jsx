@@ -387,27 +387,35 @@ export default function ProductsView() {
     setProductModalOpen(true);
   };
 
-  const handleEditProduct =
-    async (product) => {
-      try {
-        const response =
-          await getProductDetail(
-            product.slug
-          );
+const handleEditProduct = async (product) => {
+  try {
+    const response = await getProductDetail(product.slug);
+    const detail = response.product;
 
-        setCurrentProduct(
-          response.product
-        );
+    if (!detail) {
+      throw new Error('Product details not found');
+    }
 
-        setDeletedMediaIds([]);
-        setProductModalOpen(true);
-      } catch (error) {
-        console.error(
-          'Product Detail Error:',
-          error
-        );
-      }
-    };
+    setCurrentProduct({
+      ...product,
+      ...detail,
+
+      category_id:
+        detail.category_id ??
+        detail.stone_categories?.id ??
+        detail.category?.id ??
+        product.category_id ??
+        product.stone_categories?.id ??
+        product.category?.id ??
+        '',
+    });
+
+    setDeletedMediaIds([]);
+    setProductModalOpen(true);
+  } catch (error) {
+    console.error('Product Detail Error:', error);
+  }
+};
 
   const handleCloseModal = () => {
     setProductModalOpen(false);
