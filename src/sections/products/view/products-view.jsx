@@ -113,38 +113,22 @@ export default function ProductsView() {
   // LOAD CATEGORIES
   // ==============================
 
-  const loadCategories = async () => {
-    try {
-      const response =
-        await getCategories();
+const loadCategories = async () => {
+  try {
+    const response = await getCategories();
 
-      const data =
-        response.data || [];
+    const data = response.data || [];
 
-      const activeCategories = data
-        .filter(
-          (item) => item.is_active
-        )
-        .sort((a, b) =>
-          (a.name || '').localeCompare(
-            b.name || ''
-          )
-        );
+    const sortedCategories = [...data].sort((a, b) =>
+      (a.name || '').localeCompare(b.name || '')
+    );
 
-      setCategories(
-        activeCategories
-      );
-
-      // Do not automatically load
-      // the first category.
-      setSelectedCategory(null);
-    } catch (error) {
-      console.error(
-        'Load Categories Error:',
-        error
-      );
-    }
-  };
+    setCategories(sortedCategories);
+    setSelectedCategory(null);
+  } catch (error) {
+    console.error('Load Categories Error:', error);
+  }
+};
 
   // ==============================
   // LOAD CATEGORY PRODUCTS
@@ -1067,35 +1051,55 @@ const handleEditProduct = async (product) => {
         alignItems="center"
         sx={{ mb: 4 }}
       >
-        <Autocomplete
-          clearOnEscape
-          sx={{
-            flex: 1,
-            minWidth: 280,
-          }}
-          options={categories}
-          value={selectedCategory}
-          onChange={(_, value) => {
-            setSelectedProducts([]);
-            setSearchResults([]);
-            setSelectedCategory(value);
-          }}
-          getOptionLabel={(option) =>
-            option?.name || ''
-          }
-          isOptionEqualToValue={(
-            option,
-            value
-          ) => option.id === value.id}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Category"
-              placeholder="Optional"
-              fullWidth
-            />
-          )}
-        />
+<Autocomplete
+  clearOnEscape
+  sx={{
+    flex: 1,
+    minWidth: 280,
+  }}
+  options={categories}
+  value={selectedCategory}
+  onChange={(_, value) => {
+    setSelectedProducts([]);
+    setSearchResults([]);
+    setSelectedCategory(value);
+  }}
+  getOptionLabel={(option) =>
+    option?.name
+      ? `${option.name}${option.is_active ? '' : ' (Inactive)'}`
+      : ''
+  }
+  isOptionEqualToValue={(option, value) =>
+    option.id === value.id
+  }
+renderOption={(optionProps, option) => (
+  <li
+    {...optionProps}
+    style={{
+      color: option.is_active ? 'inherit' : '#d32f2f',
+    }}
+  >
+    {option.name}
+    {!option.is_active && ' (Inactive)'}
+  </li>
+)}
+  renderInput={(params) => (
+    <TextField
+      {...params}
+      label="Category"
+      placeholder="Optional"
+      fullWidth
+      sx={{
+        '& .MuiInputBase-input': {
+          color:
+            selectedCategory?.is_active === false
+              ? '#d32f2f'
+              : 'inherit',
+        },
+      }}
+    />
+  )}
+/>
 
         <TextField
           fullWidth
