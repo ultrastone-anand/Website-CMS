@@ -203,20 +203,19 @@ export default function ProductQuickEdit({ open, onClose, loading, onSubmit, cur
         return schema;
     };
 
-    const loadCategories = async () => {
-        try {
-            const response = await getCategories();
+const loadCategories = async () => {
+    try {
+        const response = await getCategories();
 
-            const activeCategories = (response.data || []).filter(
-                (category) => category.is_active
-            );
+        const allCategories = [...(response.data || [])].sort(
+            (a, b) => (a.name || '').localeCompare(b.name || '')
+        );
 
-            setCategories(activeCategories);
-        } catch (error) {
-            console.error(error);
-        }
-    };
-
+        setCategories(allCategories);
+    } catch (error) {
+        console.error('Failed to load categories:', error);
+    }
+};
     useEffect(() => {
         if (currentProduct) {
             setFormData({

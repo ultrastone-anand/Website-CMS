@@ -46,20 +46,20 @@ export default function BasicInfoTab({
 }) {
 
 
-const selectedCategory = categories.find(
-  (category) =>
-    String(category.id) === String(formData.category_id)
-);
+    const selectedCategory = categories.find(
+        (category) =>
+            String(category.id) === String(formData.category_id)
+    );
 
-const normalizeCategory = (value) =>
-  String(value || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[\s_-]/g, '');
+    const normalizeCategory = (value) =>
+        String(value || '')
+            .trim()
+            .toLowerCase()
+            .replace(/[\s_-]/g, '');
 
-const isUltraquartz =
-  normalizeCategory(selectedCategory?.slug) === 'ultraquartz' ||
-  normalizeCategory(selectedCategory?.name) === 'ultraquartz';
+    const isUltraquartz =
+        normalizeCategory(selectedCategory?.slug) === 'ultraquartz' ||
+        normalizeCategory(selectedCategory?.name) === 'ultraquartz';
 
 
     return (
@@ -184,57 +184,59 @@ const isUltraquartz =
 
                 </Grid>
 
-                <Grid item xs={12} md={6}>
+<Grid item xs={12} md={6}>
+    <Autocomplete
+        options={categories}
+        disabled={!canEditIdentity()}
+        value={selectedCategory || null}
+        getOptionLabel={(option) =>
+            option?.name
+                ? `${option.name}${option.is_active === false ? ' (Inactive)' : ''}`
+                : ''
+        }
+        isOptionEqualToValue={(option, value) =>
+            String(option.id) === String(value.id)
+        }
+        onChange={(_, value) =>
+            handleChange('category_id', value?.id ?? '')
+        }
+        renderOption={(props, option) => {
+            // eslint-disable-next-line react/prop-types
+            const { key, ...optionProps } = props;
 
-                    <Autocomplete
-
-                        options={categories}
-
-                        disabled={!canEditIdentity()}
-
-                        value={selectedCategory || null}
-
-                        getOptionLabel={(option) =>
-
-                            option?.name || ""
-
-                        }
-
-                        isOptionEqualToValue={(option, value) =>
-
-                            String(option.id) === String(value.id)
-
-                        }
-
-                        onChange={(_, value) =>
-
-                            handleChange(
-
-                                "category_id",
-
-                                value?.id ?? ""
-
-                            )
-
-                        }
-
-                        renderInput={(params) => (
-
-                            <TextField
-
-                                {...params}
-
-                                label="Category"
-
-                                fullWidth
-
-                            />
-
-                        )}
-
-                    />
-
-                </Grid>
+            return (
+                <li
+                    key={key}
+                    {...optionProps}
+                    style={{
+                        color:
+                            option.is_active === false
+                                ? '#d32f2f'
+                                : 'inherit',
+                    }}
+                >
+                    {option.name}
+                    {option.is_active === false && ' (Inactive)'}
+                </li>
+            );
+        }}
+        renderInput={(params) => (
+            <TextField
+                {...params}
+                label="Category"
+                fullWidth
+                sx={{
+                    '& .MuiInputBase-input': {
+                        color:
+                            selectedCategory?.is_active === false
+                                ? '#d32f2f'
+                                : 'inherit',
+                    },
+                }}
+            />
+        )}
+    />
+</Grid>
 
                 <Grid item xs={12} md={6}>
                     {isUltraquartz ? (
@@ -580,47 +582,47 @@ const isUltraquartz =
 
                         {!(silicaData.datasheet instanceof File) &&
 
-  silicaData.datasheet && (
+                            silicaData.datasheet && (
 
-    <Stack spacing={1}>
+                                <Stack spacing={1}>
 
-      <Typography variant="body2">
+                                    <Typography variant="body2">
 
-        Current PDF:
+                                        Current PDF:
 
-      </Typography>
+                                    </Typography>
 
-      <a
+                                    <a
 
-        href={
+                                        href={
 
-          /^https?:\/\//i.test(silicaData.datasheet)
+                                            /^https?:\/\//i.test(silicaData.datasheet)
 
-            ? silicaData.datasheet
+                                                ? silicaData.datasheet
 
-            : `${import.meta.env.VITE_API_URL.replace(
+                                                : `${import.meta.env.VITE_API_URL.replace(
 
-                "/api",
+                                                    "/api",
 
-                ""
+                                                    ""
 
-              )}${silicaData.datasheet}`
+                                                )}${silicaData.datasheet}`
 
-        }
+                                        }
 
-        target="_blank"
+                                        target="_blank"
 
-        rel="noopener noreferrer"
+                                        rel="noopener noreferrer"
 
-      >
+                                    >
 
-        View Current Datasheet
+                                        View Current Datasheet
 
-      </a>
+                                    </a>
 
-    </Stack>
+                                </Stack>
 
-)}
+                            )}
 
                         {/* Newly Selected PDF */}
 
